@@ -5,6 +5,8 @@ export const pageUrls = (() => {
     homeUrl: "/",
     docsUrl: "/docs",
     classroomsUrl: "/classrooms",
+    signInUrl: "/signin",
+    signUpUrl: "/signup",
     classroomUrl: (classroomId: string): string => {
       let baseUrl = "/classrooms/:classroomId";
       baseUrl = baseUrl.replace(":classroomId", classroomId);
@@ -14,6 +16,25 @@ export const pageUrls = (() => {
     assignmentsUrl: (classroomId: string): string => {
       let baseUrl = "/classrooms/:classroomId/assignments";
       baseUrl = baseUrl.replace(":classroomId", classroomId);
+
+      return baseUrl;
+    },
+    submissionsCreateUrl: (
+      classroomId: string,
+      assignmentId: string,
+    ): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions/create";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+
+      return baseUrl;
+    },
+    submissionsUrl: (classroomId: string, assignmentId: string): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
 
       return baseUrl;
     },
@@ -34,6 +55,10 @@ export const pageUrls = (() => {
 
 export const apiUrls = (() => {
   return {
+    auth: "/auth/me",
+    signIn: "/auth/signin",
+    signOut: "/auth/signout",
+    signUp: "/users/signup",
     userUrl: (userId: string) => {
       let baseUrl = "/users/:userId";
       baseUrl = baseUrl.replace(":userId", userId);
@@ -72,6 +97,14 @@ export const apiUrls = (() => {
       return baseUrl
         .replace(":classroomId", classroomId)
         .replace(":assignmentId", assignmentId);
+    },
+    submissionUrl: (classroomId: string, assignmentId: string): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+
+      return baseUrl;
     },
   };
 })();
