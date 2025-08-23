@@ -1,6 +1,5 @@
-import { Fragment } from "react";
-
 import { NavigationBar } from "@/components/common/navbar";
+import { AuthRoute } from "@/components/features/auth/auth-route";
 import { ClassroomsContent } from "@/components/features/classrooms/content";
 import { ClassroomsHeader } from "@/components/features/classrooms/header";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
@@ -15,7 +14,7 @@ function ClassroomsListPage() {
   } = useClassrooms();
 
   return (
-    <Fragment>
+    <AuthRoute>
       <NavigationBar />
 
       <ClassroomLayout>
@@ -26,7 +25,7 @@ function ClassroomsListPage() {
         />
         <ClassroomsContent classrooms={classrooms} />
       </ClassroomLayout>
-    </Fragment>
+    </AuthRoute>
   );
 }
 
