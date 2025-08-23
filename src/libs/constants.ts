@@ -55,7 +55,7 @@ export const pageUrls = (() => {
 
 export const apiUrls = (() => {
   return {
-    auth: "/auth/me",
+    auth: "/auth/current",
     signIn: "/auth/signin",
     signOut: "/auth/signout",
     signUp: "/users/signup",
