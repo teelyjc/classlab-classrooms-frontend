@@ -14,27 +14,39 @@ import { authService } from "@/services/auth";
 
 interface AuthContext {
   user: User | undefined;
-  auth: () => void;
-  signIn: (username: string, password: string, cb?: () => void) => void;
-  signOut: (cb: () => void) => void;
+  auth: () => Promise<void>;
+  signIn: (
+    username: string,
+    password: string,
+    cb?: () => void,
+  ) => Promise<void>;
+  signOut: (cb: () => void) => Promise<void>;
+  isLoading: boolean;
 }
 
 const context = createContext<AuthContext>({
   user: undefined,
-  auth: () => {},
-  signIn: () => {},
-  signOut: () => {},
+  auth: async () => {},
+  signIn: async () => {},
+  signOut: async () => {},
+  isLoading: true,
 });
 
 export function AuthProvider({ children }: { children: Readonly<ReactNode> }) {
   const [user, setUser] = useState<User | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const auth = useCallback(async () => {
-    await authService.auth().then((user) => {
-      if (user) {
-        setUser(user);
-      }
-    });
+    await authService
+      .auth()
+      .then((user) => {
+        if (user) {
+          setUser(user);
+        }
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
   const signIn = useCallback(
@@ -44,7 +56,7 @@ export function AuthProvider({ children }: { children: Readonly<ReactNode> }) {
     [],
   );
 
-  const signOut = useCallback(() => {
+  const signOut = useCallback(async () => {
     authService.signOut();
   }, []);
 
@@ -59,8 +71,9 @@ export function AuthProvider({ children }: { children: Readonly<ReactNode> }) {
       auth,
       signIn,
       signOut,
+      isLoading,
     }),
-    [user, auth, signIn, signOut],
+    [user, auth, signIn, signOut, isLoading],
   );
 
   return (
