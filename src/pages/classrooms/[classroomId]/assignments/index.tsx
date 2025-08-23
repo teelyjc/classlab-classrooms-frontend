@@ -69,10 +69,6 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
     updateAssignments(classroomId, { limit: "25", page: "1" });
   }, [updateClassroom, updateAssignments, classroomId]);
 
-  useEffect(() => {
-    console.log(assignments);
-  }, [assignments]);
-
   return (
     <Fragment>
       <NavigationBar />

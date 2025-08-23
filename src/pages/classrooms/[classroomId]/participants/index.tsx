@@ -4,6 +4,7 @@ import { Fragment, useEffect } from "react";
 import { NavigationBar } from "@/components/common/navbar";
 import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
+import { LoadingScreen } from "@/components/features/loading-screen";
 import { useClassroom } from "@/hooks/classrooms";
 
 type ClassroomParticipantsPageProps = {
@@ -20,7 +21,7 @@ export default function ClassroomParticipants({
   }, [updateClassroom, classroomId]);
 
   if (!classroom) {
-    return <h1>Loading..</h1>;
+    return <LoadingScreen />;
   }
 
   return (

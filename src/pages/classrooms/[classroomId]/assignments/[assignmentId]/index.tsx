@@ -4,8 +4,13 @@ import { Fragment, useEffect } from "react";
 import { NavigationBar } from "@/components/common/navbar";
 import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
+import { LoadingScreen } from "@/components/features/loading-screen";
+import { useAuth } from "@/contexts/auth-context";
+import { UserRole } from "@/domains/users";
 import { useAssignment } from "@/hooks/assignments";
 import { useClassroom } from "@/hooks/classrooms";
+import { useRouter } from "@/hooks/router";
+import { pageUrls } from "@/libs/constants";
 
 type AssignmentPageProps = {
   classroomId: string;
@@ -43,6 +48,8 @@ export default function AssignmentPage({
   classroomId,
   assignmentId,
 }: AssignmentPageProps) {
+  const { router } = useRouter();
+  const { user } = useAuth();
   const { update: updateClassroom, classroom } = useClassroom();
   const { update: updateAssignment, assignment } = useAssignment();
 
@@ -51,8 +58,20 @@ export default function AssignmentPage({
     updateAssignment(classroomId, assignmentId);
   }, [updateClassroom, updateAssignment, classroomId, assignmentId]);
 
+  useEffect(() => {
+    if (classroomId && assignmentId) {
+      if (user) {
+        if (user.role === UserRole.Normal) {
+          router.push(pageUrls.submissionsCreateUrl(classroomId, assignmentId));
+        } else if (user.role === UserRole.Pro) {
+          router.push(pageUrls.submissionsUrl(classroomId, assignmentId));
+        }
+      }
+    }
+  }, [router, classroomId, assignmentId, user]);
+
   if (!classroom || !assignment) {
-    return <h1>Loading..</h1>;
+    return <LoadingScreen />;
   }
 
   return (

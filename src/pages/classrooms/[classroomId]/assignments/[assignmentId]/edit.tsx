@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { NavigationBar } from "@/components/common/navbar";
 import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
+import { LoadingScreen } from "@/components/features/loading-screen";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -98,8 +99,6 @@ export default function AssignmentEditPage({
     },
   });
 
-  console.log(formEditAssignment.watch("expiredAt"));
-
   const onFormEditAssignment = async (params: EditAssignment) => {
     assignmentService
       .editAssignment(classroomId, assignmentId, params)
@@ -137,7 +136,7 @@ export default function AssignmentEditPage({
   }, [assignment, formEditAssignment]);
 
   if (!classroom || !assignment) {
-    return <h1>Loading..</h1>;
+    return <LoadingScreen />;
   }
 
   return (
