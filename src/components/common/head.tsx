@@ -4,7 +4,7 @@ function Header() {
   return (
     <>
       <Head>
-        <title>ClassLab</title>
+        <title>Classlab (Open-Source Classroom) Platform</title>
       </Head>
     </>
   );
