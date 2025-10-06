@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -19,11 +19,17 @@ import { useRouter } from "@/hooks/router";
 import { pageUrls } from "@/libs/constants";
 
 function SignInPage() {
-  const { signIn, auth } = useAuth();
+  const { signIn, auth, isLoading, user } = useAuth();
   const { router } = useRouter();
 
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.push("/classrooms");
+    }
+  }, [isLoading, user, router]);
+
   const signInScheme = z.object({
-    username: z.string().min(5, "ชื่อผู้ใช้ควรมีมากกว่า 5 ตัวอักษร"),
+    username: z.string().min(4, "ชื่อผู้ใช้ควรมีมากกว่า 5 ตัวอักษร"),
     password: z.string().min(8, "รหัสผ่านควรมีไม่น้อยกว่า 8 ตัวอักษร"),
   });
 
