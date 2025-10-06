@@ -19,6 +19,11 @@ export const pageUrls = (() => {
 
       return baseUrl;
     },
+    assignmentCreateUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/assignments/create";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
     submissionsCreateUrl: (
       classroomId: string,
       assignmentId: string,
@@ -38,6 +43,36 @@ export const pageUrls = (() => {
 
       return baseUrl;
     },
+    lessonCreateUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons/create";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+
+      return baseUrl;
+    },
+    lessonWatchUrl: (classroomId: string, lessonId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons/watch?id=:lessonId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":lessonId", lessonId);
+      return baseUrl;
+    },
+    docsReadUrl: (classroomId: string, documentId: string) => {
+      let baseUrl = "/classrooms/:classroomId/lessons/read?id=:documentId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":documentId", documentId);
+      return baseUrl;
+    },
+    invitationCreateUrl: (classroomId: string) => {
+      let baseUrl = "/classrooms/:classroomId/settings/invitations";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+
+      return baseUrl;
+    },
+    classroomSettingsUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/settings";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+
     assignmentUrl: (classroomId: string, assignmentId: string): string => {
       const baseUrl = "/classrooms/:classroomId/assignments/:assignmentId";
       return baseUrl
@@ -49,6 +84,27 @@ export const pageUrls = (() => {
       return baseUrl
         .replace(":classroomId", classroomId)
         .replace(":assignmentId", assignmentId);
+    },
+    downloadSubmissionUrl: (
+      classroomId: string,
+      assignmentId: string,
+      submissionId: string,
+    ): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+      baseUrl = baseUrl.replace(":submissionId", submissionId);
+
+      return baseUrl;
+    },
+    scoreSubmissionUrl: (classroomId: string, assignmentId: string): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions/score";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+
+      return baseUrl;
     },
   };
 })();
@@ -66,17 +122,66 @@ export const apiUrls = (() => {
       return baseUrl;
     },
     userProfileUrl: (userId: string) => {
-      const baseUrl = "/users/:userId/profile-image";
-      baseUrl.replace(":userId", userId);
+      let baseUrl = "/users/:userId/profile-image";
+      baseUrl = baseUrl.replace(":userId", userId);
 
       return baseUrl;
     },
     classroomsUrl: "/classrooms",
     classroomUrl: (classroomId: string): string => {
-      const baseUrl = "/classrooms/:classroomId";
-
-      return baseUrl.replace(":classroomId", classroomId);
+      let baseUrl = "/classrooms/:classroomId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
     },
+    participantsUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/participants";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    lessonCreateUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    lessonListUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    lessonStreamUrl: (classroomId: string, lessonId: string): string => {
+      let baseUrl = `${process.env.NEXT_PUBLIC_API_URL}/classrooms/:classroomId/lessons/:lessonId/content`;
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":lessonId", lessonId);
+      return baseUrl;
+    },
+    lessonByIdUrl: (classroomId: string, lessonId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons/:lessonId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":lessonId", lessonId);
+      return baseUrl;
+    },
+    docsUploadUrl: (classroomId: string) => {
+      let baseUrl = "/classrooms/:classroomId/lessons/docs";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    docsListUrl: (classroomId: string) => {
+      let baseUrl = "/classrooms/:classroomId/lessons/docs";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    docsGetUrl: (classroomId: string, documentId: string) => {
+      let baseUrl = "/classrooms/:classroomId/lessons/docs/:documentId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":documentId", documentId);
+      return process.env.NEXT_PUBLIC_API_URL + baseUrl;
+    },
+    invitationUrl: (classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/invitation";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      return baseUrl;
+    },
+    joinByInvitationUrl: "/classrooms/invitation/join",
     assignmentsUrl: (
       classroomId: string,
       listOptions?: ListOptions,
@@ -103,6 +208,19 @@ export const apiUrls = (() => {
         "/classrooms/:classroomId/assignments/:assignmentId/submissions";
       baseUrl = baseUrl.replace(":classroomId", classroomId);
       baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+
+      return baseUrl;
+    },
+    downloadSubmissionUrl: (
+      classroomId: string,
+      assignmentId: string,
+      submissionId: string,
+    ): string => {
+      let baseUrl =
+        "/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":assignmentId", assignmentId);
+      baseUrl = baseUrl.replace(":submissionId", submissionId);
 
       return baseUrl;
     },
