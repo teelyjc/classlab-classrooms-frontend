@@ -26,6 +26,7 @@ function SignUpPage() {
       email: "",
       username: "",
       password: "",
+      confirmPassword: "",
       firstname: "",
       lastname: "",
     },
