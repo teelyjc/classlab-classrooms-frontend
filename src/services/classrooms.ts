@@ -1,4 +1,5 @@
 import { Classroom, CreateClassroom } from "@/domains/classrooms";
+import { Participant } from "@/domains/users";
 import { http } from "@/libs/api";
 import { apiUrls } from "@/libs/constants";
 
@@ -17,6 +18,16 @@ class ClassroomService {
     return http
       .get(apiUrls.classroomUrl(id))
       .then((res) => res.data.data as unknown as Classroom);
+  }
+
+  public async joinByInvitationCode(code: string): Promise<void> {
+    return http.post(apiUrls.joinByInvitationUrl, { code });
+  }
+
+  public async listParticipants(classroomId: string): Promise<Participant[]> {
+    return http
+      .get(apiUrls.participantsUrl(classroomId))
+      .then((res) => res.data.data as unknown as Participant[]);
   }
 }
 
