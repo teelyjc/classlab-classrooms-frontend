@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ListOptionsScheme } from "@/domains/shared";
 
-const Status = z.enum(["Draft", "Created"]);
+const Status = z.enum(["Created", "Expired"]);
 
 export const AssignmentScheme = z.object({
   id: z.string(),
@@ -54,9 +54,9 @@ export type EditAssignmentParams = z.infer<typeof EditAssignmentScheme>;
 export const StatusString = (s: z.infer<typeof Status>): string => {
   switch (s) {
     case "Created":
-      return "สร้างแล้ว";
-    case "Draft":
-      return "ฉบับร่าง";
+      return "มอบหมายแล้ว";
+    case "Expired":
+      return "เกินกำหนด";
     default: {
       throw new Error("Status for assignment is invalid");
     }
