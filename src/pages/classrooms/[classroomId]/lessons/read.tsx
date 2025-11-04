@@ -6,39 +6,48 @@ import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
 import { LoadingScreen } from "@/components/features/loading-screen";
 import { useClassroom } from "@/hooks/classrooms";
+import { apiUrls } from "@/libs/constants";
 
-type LessonPageProps = {
+type ReadDocumentPageProps = {
   classroomId: string;
+  documentId: string;
 };
 
-export default function LessonPage({ classroomId }: LessonPageProps) {
-  const { update: updateClassroom, classroom } = useClassroom();
+export default function ReadDocumentPage({
+  classroomId,
+  documentId,
+}: ReadDocumentPageProps) {
+  const { classroom, update: updateClassroom } = useClassroom();
 
   useEffect(() => {
     updateClassroom(classroomId);
-  }, [updateClassroom, classroomId]);
+  }, [classroomId, updateClassroom]);
 
   if (!classroom) {
     return <LoadingScreen />;
   }
-
   return (
     <Fragment>
       <NavigationBar />
-
       <ClassroomLayout>
-        <Breadcrumbs state={4} classroom={classroom} />
-
-        <h1>บทเรียนทั้งหมด</h1>
+        <Breadcrumbs state={1.5} classroom={classroom} />
+        <object
+          data={apiUrls.docsGetUrl(classroomId, documentId)}
+          width={"100%"}
+          height="100%"
+          className="m-auto h-screen"
+          type="application/pdf"
+        />
       </ClassroomLayout>
     </Fragment>
   );
 }
 
-export const getServerSideProps: GetServerSideProps<LessonPageProps> = async (
-  c,
-) => {
+export const getServerSideProps: GetServerSideProps<
+  ReadDocumentPageProps
+> = async (c) => {
   const classroomId = c.query.classroomId as string;
+  const documentId = c.query.id as string;
   if (!classroomId) {
     return {
       props: {
@@ -54,6 +63,7 @@ export const getServerSideProps: GetServerSideProps<LessonPageProps> = async (
   return {
     props: {
       classroomId: classroomId,
+      documentId: documentId,
     },
   };
 };

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { NavigationBar } from "@/components/common/navbar";
 import { AuthRoute } from "@/components/features/auth/auth-route";
 import { ClassroomsContent } from "@/components/features/classrooms/content";
@@ -12,6 +14,7 @@ function ClassroomsListPage() {
     create: createClassroom,
     join: joinClassroom,
   } = useClassrooms();
+  const [searchText, setSearchText] = useState("");
 
   return (
     <AuthRoute>
@@ -22,8 +25,9 @@ function ClassroomsListPage() {
           size={size}
           createClassroom={createClassroom}
           joinClassroom={joinClassroom}
+          setSearchText={(searchText) => setSearchText(searchText)}
         />
-        <ClassroomsContent classrooms={classrooms} />
+        <ClassroomsContent classrooms={classrooms} searchText={searchText} />
       </ClassroomLayout>
     </AuthRoute>
   );

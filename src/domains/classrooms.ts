@@ -9,6 +9,13 @@ export const BaseClassroomScheme = z.object({
   updatedAt: z.date(),
 });
 
+export const InvitationScheme = z.object({
+  id: z.string(),
+  classroomId: z.string(),
+  code: z.string(),
+  expiredAt: z.date(),
+});
+
 export const ClassroomScheme = BaseClassroomScheme.extend({
   participantCount: z.number(),
   assignmentCount: z.number(),
@@ -25,5 +32,6 @@ export const JoinClassroomScheme = z.object({
 
 export type BaseClassroom = z.infer<typeof BaseClassroomScheme>;
 export type Classroom = z.infer<typeof ClassroomScheme>;
+export type Invitation = z.infer<typeof InvitationScheme>;
 export type CreateClassroom = z.infer<typeof CreateClassroomScheme>;
 export type JoinClassroom = z.infer<typeof JoinClassroomScheme>;

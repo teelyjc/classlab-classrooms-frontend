@@ -46,9 +46,15 @@ export function useAssignments() {
     await assignmentService.createAssignment(classroomId, params);
   };
 
+  const remove = useCallback(async (classroomId: string, assignmentId: string) => {
+    await assignmentService.deleteAssignment(classroomId, assignmentId);
+    update(classroomId);
+  }, [update]);
+
   return {
     assignments,
     update,
     create,
+    remove
   };
 }

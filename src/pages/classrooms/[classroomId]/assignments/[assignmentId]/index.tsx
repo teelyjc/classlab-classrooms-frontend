@@ -1,9 +1,6 @@
 import { GetServerSideProps } from "next";
-import { Fragment, useEffect } from "react";
+import { useEffect } from "react";
 
-import { NavigationBar } from "@/components/common/navbar";
-import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
-import { ClassroomLayout } from "@/components/features/classrooms/layout";
 import { LoadingScreen } from "@/components/features/loading-screen";
 import { useAuth } from "@/contexts/auth-context";
 import { UserRole } from "@/domains/users";
@@ -74,19 +71,5 @@ export default function AssignmentPage({
     return <LoadingScreen />;
   }
 
-  return (
-    <Fragment>
-      <NavigationBar />
-
-      <ClassroomLayout>
-        <Breadcrumbs
-          state={1.2}
-          classroom={classroom}
-          assignment={assignment}
-        />
-
-        <h1>{assignment.title}</h1>
-      </ClassroomLayout>
-    </Fragment>
-  );
+  return "Just a redirect page";
 }

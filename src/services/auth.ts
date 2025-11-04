@@ -1,5 +1,5 @@
 import { User } from "@/domains/users";
-import { http } from "@/libs/api";
+import { http, throwError } from "@/libs/api";
 import { apiUrls } from "@/libs/constants";
 
 class AuthService {
@@ -13,7 +13,8 @@ class AuthService {
   public async signIn(username: string, password: string) {
     return http
       .post(apiUrls.signIn, { username, password })
-      .then((res) => res.data.data);
+      .then((res) => res.data.data)
+      .catch(throwError);
   }
 
   public async signOut() {

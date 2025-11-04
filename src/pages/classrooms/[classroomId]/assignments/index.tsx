@@ -1,13 +1,15 @@
-import { EllipsisIcon } from "lucide-react";
+import { formatDistance } from "date-fns";
+import * as thTH from "date-fns/locale/th";
+import { BookOpenIcon, EllipsisIcon, PlayIcon } from "lucide-react";
 import { GetServerSideProps } from "next";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import { Fragment, useEffect } from "react";
 
 import { NavigationBar } from "@/components/common/navbar";
 import { Breadcrumbs } from "@/components/features/assignments/breadcrumbs";
 import { AssignmentTools } from "@/components/features/assignments/tools";
 import { ClassroomLayout } from "@/components/features/classrooms/layout";
+import { LoadingScreen } from "@/components/features/loading-screen";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,22 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -49,9 +35,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/contexts/auth-context";
 import { StatusString } from "@/domains/assignments";
+import { UserRole } from "@/domains/users";
 import { useAssignments } from "@/hooks/assignments";
 import { useClassroom } from "@/hooks/classrooms";
+import { useDocuments, useLessons } from "@/hooks/lessons";
+import { useRouter } from "@/hooks/router";
 import { pageUrls } from "@/libs/constants";
 
 type AssignmentPageProps = {
@@ -59,15 +49,33 @@ type AssignmentPageProps = {
 };
 
 function AssignmentPage({ classroomId }: AssignmentPageProps) {
-  const router = useRouter();
-
-  const { assignments, update: updateAssignments } = useAssignments();
+  const { user } = useAuth();
+  const { router } = useRouter();
+  const {
+    assignments,
+    update: updateAssignments,
+    remove: removeAssignment,
+  } = useAssignments();
   const { classroom, update: updateClassroom } = useClassroom();
+  const { lessons, update: updateLessons, remove: removeLesson } = useLessons();
+  const { documents, update: updateDocuments } = useDocuments();
 
   useEffect(() => {
     updateClassroom(classroomId);
     updateAssignments(classroomId, { limit: "25", page: "1" });
-  }, [updateClassroom, updateAssignments, classroomId]);
+    updateLessons(classroomId);
+    updateDocuments(classroomId);
+  }, [
+    updateClassroom,
+    updateAssignments,
+    updateLessons,
+    updateDocuments,
+    classroomId,
+  ]);
+
+  if (!user) {
+    return <LoadingScreen />;
+  }
 
   return (
     <Fragment>
@@ -85,7 +93,7 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
           )}
         </div>
 
-        <Card className="pt-0 pb-2.5">
+        <Card className="my-5 py-0">
           <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row">
             <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-0">
               {classroom ? (
@@ -118,6 +126,175 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
             </div>
           </CardHeader>
           <CardContent>
+            <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
+              เอกสารประกอบการเรียน
+            </h1>
+            <Table>
+              <TableCaption>
+                เนื้อหาบทเรียนที่เป็นรูปแบบเอกสารจะปรากฏที่นี่
+              </TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ลำดับ</TableHead>
+                  <TableHead>ชื่อ</TableHead>
+                  <TableHead>คำอธิบาย</TableHead>
+                  <TableHead>สร้างเมื่อ</TableHead>
+                  <TableHead className="text-right">-</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {documents &&
+                  documents.map((lesson, i) => (
+                    <TableRow key={lesson.id}>
+                      <TableCell>{i + 1}</TableCell>
+                      <TableCell>{lesson.title}</TableCell>
+                      <TableCell>{lesson.description}</TableCell>
+                      <TableCell>
+                        {formatDistance(
+                          new Date(lesson.createdAt),
+                          new Date(),
+                          {
+                            locale: thTH.th,
+                          },
+                        )}
+                      </TableCell>
+                      <TableCell className="space-x-2 text-right">
+                        <Button variant="secondary" asChild>
+                          <Link
+                            href={pageUrls.docsReadUrl(classroomId, lesson.id)}
+                          >
+                            <BookOpenIcon />
+                          </Link>
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="secondary">
+                              <EllipsisIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={pageUrls.docsReadUrl(
+                                  classroomId,
+                                  lesson.id,
+                                )}
+                              >
+                                อ่าน
+                              </Link>
+                            </DropdownMenuItem>
+                            {user.role === UserRole.Pro && (
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={async () => {
+                                  removeLesson(classroomId, lesson.id);
+                                }}
+                              >
+                                ลบ
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="m-0 py-8">
+          <CardHeader>
+            <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
+              วีดีโอบทเรียน
+            </h1>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableCaption>
+                เนื้อหาบทเรียนทั้งหมดที่ผู้ดูแลได้เพิ่มไว้
+              </TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ลำดับ</TableHead>
+                  <TableHead>ชื่อ</TableHead>
+                  <TableHead>คำอธิบาย</TableHead>
+                  <TableHead>สร้างเมื่อ</TableHead>
+                  <TableHead className="text-right">-</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {lessons &&
+                  lessons.map((lesson, i) => (
+                    <TableRow key={lesson.id}>
+                      <TableCell>{i + 1}</TableCell>
+                      <TableCell>{lesson.title}</TableCell>
+                      <TableCell>{lesson.description}</TableCell>
+                      <TableCell>
+                        {formatDistance(
+                          new Date(lesson.createdAt),
+                          new Date(),
+                          {
+                            locale: thTH.th,
+                          },
+                        )}
+                      </TableCell>
+                      <TableCell className="space-x-2 text-right">
+                        <Button
+                          variant="secondary"
+                          className="cursor-pointer"
+                          onClick={() =>
+                            router.push(
+                              pageUrls.lessonWatchUrl(classroomId, lesson.id),
+                            )
+                          }
+                        >
+                          <PlayIcon />
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="secondary">
+                              <EllipsisIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={pageUrls.lessonWatchUrl(
+                                  classroomId,
+                                  lesson.id,
+                                )}
+                              >
+                                ดู
+                              </Link>
+                            </DropdownMenuItem>
+                            {user.role === UserRole.Pro && (
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={async () => {
+                                  removeLesson(classroomId, lesson.id);
+                                }}
+                              >
+                                ลบ
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="my-5 pb-2.5">
+          <CardHeader>
+            <CardTitle className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
+              แบบฝึกหัด
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
             <Table>
               <TableCaption>รายการของงานในชั้นเรียน</TableCaption>
               <TableHeader>
@@ -136,20 +313,15 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
                   assignments.map((assignment, idx) => (
                     <TableRow key={assignment.id}>
                       <TableCell className="font-medium">{idx + 1}</TableCell>
-                      <TableCell
-                        className="cursor-pointer"
-                        onClick={() => {
-                          router.push(
-                            pageUrls.assignmentUrl(classroomId, assignment.id),
-                          );
-                        }}
-                      >
-                        {assignment.title} <br />
-                        {assignment.description}
-                      </TableCell>
+                      <TableCell>{assignment.title}</TableCell>
                       <TableCell>{StatusString(assignment.status)}</TableCell>
                       <TableCell>
-                        {new Date(assignment.createdAt).toLocaleString()}
+                        {formatDistance(
+                          new Date(assignment.createdAt),
+                          new Date(),
+                          { locale: thTH.th },
+                        )}
+                        ที่แล้ว
                       </TableCell>
                       <TableCell>
                         {assignment.expiredAt
@@ -164,20 +336,57 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={pageUrls.assignmentEditUrl(
-                                  classroomId,
-                                  assignment.id,
+                            {user.role === UserRole.Pro ? (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={pageUrls.assignmentUrl(
+                                    classroomId,
+                                    assignment.id,
+                                  )}
+                                >
+                                  รายละเอียด
+                                </Link>
+                              </DropdownMenuItem>
+                            ) : (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={pageUrls.submissionsCreateUrl(
+                                    classroomId,
+                                    assignment.id,
+                                  )}
+                                >
+                                  ส่งงาน
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
+                            {user.role === UserRole.Pro && (
+                              <Fragment>
+                                <DropdownMenuItem asChild>
+                                  <Link
+                                    href={pageUrls.assignmentEditUrl(
+                                      classroomId,
+                                      assignment.id,
+                                    )}
+                                  >
+                                    แก้ไข
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                {user.role === UserRole.Pro && (
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => {
+                                      removeAssignment(
+                                        classroomId,
+                                        assignment.id,
+                                      );
+                                    }}
+                                  >
+                                    ลบ
+                                  </DropdownMenuItem>
                                 )}
-                              >
-                                แก้ไข
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive">
-                              ลบ
-                            </DropdownMenuItem>
+                              </Fragment>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -185,41 +394,24 @@ function AssignmentPage({ classroomId }: AssignmentPageProps) {
                   ))}
               </TableBody>
             </Table>
+
+            {/* <Pagination className="justify-end space-x-2.5">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious href="#" />
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationLink href="#">1</PaginationLink>
+                  <PaginationLink href="#">2</PaginationLink>
+                  <PaginationLink href="#">3</PaginationLink>
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationNext href="#" />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination> */}
           </CardContent>
         </Card>
-
-        <Pagination className="justify-end space-x-2.5">
-          <div className="flex flex-row space-x-1.5">
-            <p className="my-auto">จำนวนที่ต้องการแสดง</p>
-            <Select defaultValue="25">
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="15">15</SelectItem>
-                  <SelectItem value="25">25</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
-                  <SelectItem value="75">75</SelectItem>
-                  <SelectItem value="100">100</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious href="#" />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-              <PaginationLink href="#">2</PaginationLink>
-              <PaginationLink href="#">3</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href="#" />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
       </ClassroomLayout>
     </Fragment>
   );

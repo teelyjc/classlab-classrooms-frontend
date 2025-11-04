@@ -7,7 +7,7 @@ type ClassroomLayoutProps = {
 export function ClassroomLayout({ children }: ClassroomLayoutProps) {
   return (
     <Fragment>
-      <div className="5 container my-5 space-y-2">{children}</div>
+      <div className="5 container my-5 space-y-5">{children}</div>
     </Fragment>
   );
 }

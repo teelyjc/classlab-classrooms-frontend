@@ -23,14 +23,16 @@ type ClassroomCardProps = {
 
 export function ClassroomCard({ classroom }: ClassroomCardProps) {
   return (
-    <Card className="h-full transition duration-200 ease-in-out hover:shadow-gray-900">
+    <Card className="h-full border transition duration-200 ease-in-out hover:border-gray-300">
       <CardHeader>
         <Link
           href={`/classrooms/${classroom.id}/assignments`}
           key={classroom.id}
         >
           <CardTitle>{classroom.title}</CardTitle>
-          <CardDescription>{classroom.description}</CardDescription>
+          <CardDescription className="line-clamp-3 overflow-hidden">
+            {classroom.description}
+          </CardDescription>
         </Link>
       </CardHeader>
       <CardFooter className="mt-auto">

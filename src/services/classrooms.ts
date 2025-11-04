@@ -29,6 +29,11 @@ class ClassroomService {
       .get(apiUrls.participantsUrl(classroomId))
       .then((res) => res.data.data as unknown as Participant[]);
   }
+
+  public async updateClassroom(classroomId: string, title: string, description: string) {
+    return http.patch(apiUrls.classroomUrl(classroomId), { title, description })
+      .then(res => res.data.data as unknown as object);
+  }
 }
 
 export const classroomService = new ClassroomService();

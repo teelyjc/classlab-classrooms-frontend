@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { Classroom, CreateClassroom } from "@/domains/classrooms";
+import {
+  Classroom,
+  CreateClassroom,
+  JoinClassroom,
+} from "@/domains/classrooms";
+import { Participant } from "@/domains/users";
 import { classroomService } from "@/services/classrooms";
 
 export function useClassrooms() {
@@ -14,14 +19,18 @@ export function useClassrooms() {
   const create = useCallback(
     async (params: CreateClassroom) => {
       await classroomService.createClassroom(params);
-      update();
+      await update();
     },
     [update],
   );
 
-  const join = useCallback(async () => {
-    update();
-  }, [update]);
+  const join = useCallback(
+    async (params: JoinClassroom) => {
+      await classroomService.joinByInvitationCode(params.code);
+      await update();
+    },
+    [update],
+  );
 
   useEffect(() => {
     update();
@@ -38,14 +47,26 @@ export function useClassrooms() {
 
 export function useClassroom() {
   const [classroom, setClassroom] = useState<Classroom | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
 
-  const update = useCallback(async (id: string) => {
-    const classroom = await classroomService.getClassroom(id);
-    setClassroom(classroom);
+  const update = useCallback((id: string) => {
+    classroomService
+      .getClassroom(id)
+      .then((classroom) => setClassroom(classroom));
+  }, []);
+
+  const updateParticipant = useCallback((id: string) => {
+    classroomService.listParticipants(id).then((p) => {
+      if (p) {
+        setParticipants(p);
+      }
+    });
   }, []);
 
   return {
     classroom,
+    participants,
     update,
+    updateParticipant,
   };
 }

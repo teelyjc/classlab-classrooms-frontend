@@ -2,8 +2,10 @@ import { z } from "zod";
 
 export const LessonScheme = z.object({
   id: z.string(),
-  assignmentId: z.string(),
-  sourceUrl: z.string(),
+  classroomId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  sourceKey: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

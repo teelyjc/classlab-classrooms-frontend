@@ -20,6 +20,12 @@ class LessonService {
       .get(apiUrls.docsListUrl(classroomId))
       .then((r) => r.data.data as unknown as Lesson[]);
   }
+
+  public async deleteLesson(classroomId: string, lessonId: string) {
+    return http
+      .delete(apiUrls.lessonDeleteByIdUrl(lessonId, classroomId))
+      .then(r => r.data.data as unknown);
+  }
 }
 
 export const lessonService = new LessonService();

@@ -10,6 +10,8 @@ import {
 } from "react";
 
 import { User } from "@/domains/users";
+import { isHttpError } from "@/libs/api";
+import { handleError } from "@/libs/error";
 import { authService } from "@/services/auth";
 
 interface AuthContext {
@@ -20,7 +22,7 @@ interface AuthContext {
     password: string,
     cb?: () => void,
   ) => Promise<void>;
-  signOut: (cb: () => void) => Promise<void>;
+  signOut: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -51,13 +53,21 @@ export function AuthProvider({ children }: { children: Readonly<ReactNode> }) {
 
   const signIn = useCallback(
     async (username: string, password: string, cb?: () => void) => {
-      authService.signIn(username, password).then(cb);
+      await authService.signIn(username, password).then((r) => {
+        if (isHttpError(r)) {
+          return handleError(r);
+        } else {
+          if (cb) cb();
+        }
+      });
     },
     [],
   );
 
   const signOut = useCallback(async () => {
-    authService.signOut();
+    authService.signOut().then(() => {
+      setUser(undefined);
+    });
   }, []);
 
   useEffect(() => {

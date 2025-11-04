@@ -160,6 +160,13 @@ export const apiUrls = (() => {
       baseUrl = baseUrl.replace(":lessonId", lessonId);
       return baseUrl;
     },
+    lessonDeleteByIdUrl: (lessonId: string, classroomId: string): string => {
+      let baseUrl = "/classrooms/:classroomId/lessons/:lessonId";
+      baseUrl = baseUrl.replace(":classroomId", classroomId);
+      baseUrl = baseUrl.replace(":lessonId", lessonId);
+
+      return baseUrl;
+    },
     docsUploadUrl: (classroomId: string) => {
       let baseUrl = "/classrooms/:classroomId/lessons/docs";
       baseUrl = baseUrl.replace(":classroomId", classroomId);

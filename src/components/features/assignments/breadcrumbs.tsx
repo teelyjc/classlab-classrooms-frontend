@@ -13,13 +13,14 @@ import { Assignment } from "@/domains/assignments";
 import { Classroom } from "@/domains/classrooms";
 
 /**
- * 1 - For Assignment's route
+ * 1 - For Assignment's routes
+ * 1.4 - For Lesson's routes
  *
- * 2 - For Participants's route
+ * 2 - For Participants's routes
  *
- * 3 - For Settings's route
+ * 3 - For Settings's routes
  */
-type BreadcrumbState = 1 | 1.1 | 1.2 | 2 | 3 | 4;
+type BreadcrumbState = 1 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 | 1.5 | 2 | 3 | 4;
 
 type BreadcrumbsProps = {
   state?: BreadcrumbState;
@@ -41,7 +42,7 @@ export function Breadcrumbs({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/classrooms">ห้องเรียนทั้งหมด</Link>
+                <Link href="/classrooms">รายวิชาทั้งหมด</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -71,7 +72,36 @@ export function Breadcrumbs({
           </BreadcrumbItem>
         </Breadcrumbs>
       );
-
+    case 1.3: {
+      return (
+        <Breadcrumbs classroom={classroom}>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>ส่งงาน {assignment?.title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </Breadcrumbs>
+      );
+    }
+    case 1.4: {
+      return (
+        <Breadcrumbs classroom={classroom}>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>สื่อการสอน</BreadcrumbPage>
+          </BreadcrumbItem>
+        </Breadcrumbs>
+      );
+    }
+    case 1.5: {
+      return (
+        <Breadcrumbs classroom={classroom}>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>เอกสารประกอบการเรียน</BreadcrumbPage>
+          </BreadcrumbItem>
+        </Breadcrumbs>
+      );
+    }
     case 2:
       return (
         <Breadcrumbs classroom={classroom}>
@@ -108,7 +138,7 @@ export function Breadcrumbs({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/classrooms">ห้องเรียนทั้งหมด</Link>
+                <Link href="/classrooms">รายวิชาทั้งหมด</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

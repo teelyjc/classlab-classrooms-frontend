@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbopack -p 3000",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -31,6 +31,7 @@
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.60.0",
     "react-markdown": "^10.1.0",
+    "react-player": "^3.3.2",
     "recharts": "^2.15.3",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",

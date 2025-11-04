@@ -16,10 +16,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { SignUpUser, signUpUser } from "@/domains/users";
+import { useRouter } from "@/hooks/router";
+import { isHttpError } from "@/libs/api";
 import { pageUrls } from "@/libs/constants";
+import { handleError } from "@/libs/error";
 import { usersService } from "@/services/users";
 
 function SignUpPage() {
+  const { router } = useRouter();
   const signUpForm = useForm<z.infer<typeof signUpUser>>({
     resolver: zodResolver(signUpUser),
     defaultValues: {
@@ -33,8 +37,12 @@ function SignUpPage() {
   });
 
   const signUpSubmit = (v: SignUpUser) => {
-    usersService.signUp(v).then(() => {
+    usersService.signUp(v).then((r) => {
+      if (isHttpError(r)) {
+        return handleError(r);
+      }
       signUpForm.reset();
+      router.push(pageUrls.signInUrl);
     });
   };
 
